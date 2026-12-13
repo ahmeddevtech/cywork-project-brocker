@@ -1,0 +1,42 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #121212;
+  color: #f5f5f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.card {
+  background: #1e1e1e;
+  padding: 24px 32px;
+  border-radius: 10px;
+  text-align: center;
+  border: 1px solid #333;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+button {
+  padding: 10px 18px;
+  font-size: 15px;
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+}
+
+#btn-on {
+  background: #2e7d32;
+  color: #fff;
+}
+
+#btn-off {
+  background: #c62828;
+  color: #fff;
+}

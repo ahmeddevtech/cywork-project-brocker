@@ -1,0 +1,13 @@
+{
+  "leds": {
+    "state1": false,
+    "state2": false,
+    "state3": false,
+    "state4": false
+  },
+  "door": {
+    "RFIDaccess": "no access",
+    "isOpen": false
+  },
+  "$schema": "./node_modules/json-server/schema.json"
+}
