@@ -1,13 +1,9 @@
 {
   "leds": {
-    "1": false,
-    "2": false,
-    "3": false,
-    "4": false,
-    "state1": false,
-    "state2": false,
-    "state3": false,
-    "state4": false
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true
   },
   "door": {
     "RFIDaccess": "noAccess",
