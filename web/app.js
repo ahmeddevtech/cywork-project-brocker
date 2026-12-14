@@ -1,38 +1,70 @@
-const API_URL = "http://localhost:3001/led";
-const statusText = document.getElementById("status-text");
-const btnOn = document.getElementById("btn-on");
-const btnOff = document.getElementById("btn-off");
+const LEDS_URL = "http://localhost:3001/leds";
+const DOOR_URL = "http://localhost:3001/door";
 
-function renderState(state) {
-  statusText.textContent = `Status: ${state ? "ON" : "OFF"}`;
+const roomButtons = document.querySelectorAll(".room-btn");
+const doorStatusDiv = document.getElementById("door-status");
+const accessStatusDiv = document.getElementById("access-status");
+
+let currentLeds = { 1: false, 2: false, 3: false, 4: false };
+
+function renderLeds(leds) {
+  currentLeds = { ...currentLeds, ...leds };
+  roomButtons.forEach((btn) => {
+    const roomId = btn.dataset.room;
+    const isOn = Boolean(currentLeds[roomId]);
+    btn.textContent = `Room ${roomId}: ${isOn ? "ON" : "OFF"}`;
+    btn.classList.toggle("on", isOn);
+  });
 }
 
-async function loadInitialState() {
+function renderDoor(door) {
+  const isOpen = Boolean(door.isOpen);
+  const access = door.RFIDaccess || "noAccess";
+
+  doorStatusDiv.textContent = `Door: ${isOpen ? "Open" : "Closed"}`;
+  doorStatusDiv.className = `status-box ${isOpen ? "open" : "closed"}`;
+
+  const hasAccess = access === "haveAccess";
+  accessStatusDiv.textContent = `Access: ${access}`;
+  accessStatusDiv.className = `status-box ${hasAccess ? "granted" : "denied"}`;
+}
+
+async function fetchStatus() {
   try {
-    const res = await fetch(API_URL);
-    const data = await res.json();
-    renderState(Boolean(data.state));
+    const [ledsRes, doorRes] = await Promise.all([
+      fetch(LEDS_URL),
+      fetch(DOOR_URL),
+    ]);
+    const ledsData = await ledsRes.json();
+    const doorData = await doorRes.json();
+
+    renderLeds(ledsData);
+    renderDoor(doorData);
   } catch (err) {
-    statusText.textContent = "Status: API unreachable";
-    console.error(err);
+    console.error("Failed to fetch status:", err);
   }
 }
 
-async function updateLedState(nextState) {
+async function toggleRoom(roomId) {
+  const nextState = !currentLeds[roomId];
   try {
-    const res = await fetch(API_URL, {
+    const res = await fetch(LEDS_URL, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ state: nextState }),
+      body: JSON.stringify({ [roomId]: nextState }),
     });
-    const data = await res.json();
-    renderState(Boolean(data.state));
+    const updatedLeds = await res.json();
+    renderLeds(updatedLeds);
   } catch (err) {
-    console.error("Failed to update state:", err);
+    console.error(`Failed to toggle room ${roomId}:`, err);
   }
 }
 
-btnOn.addEventListener("click", () => updateLedState(true));
-btnOff.addEventListener("click", () => updateLedState(false));
+roomButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    toggleRoom(btn.dataset.room);
+  });
+});
 
-loadInitialState();
+fetchStatus();
+setInterval(fetchStatus, 1000);

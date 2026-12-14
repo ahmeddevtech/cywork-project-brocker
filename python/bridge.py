@@ -5,7 +5,7 @@ import serial
 
 LEDS_URL = "http://localhost:3001/leds"
 DOOR_URL = "http://localhost:3001/door"
-PORT = "/dev/ttyUSB0"
+PORT = "COM6"
 BAUD_RATE = 9600
 
 
@@ -40,27 +40,33 @@ def send_led_state_to_arduino(arduino, led_name: str, led_state, last_state):
 def main():
     arduino = serial.Serial(port=PORT, baudrate=BAUD_RATE, timeout=2)
     time.sleep(2)
-    last_state = {"state1": None, "state2": None, "state3": None, "state4": None}
+    last_state = {"1": None, "2": None, "3": None, "4": None}
 
     print("Bridge running. Watching", LEDS_URL)
     try:
         while True:
             try:
                 leds_data = read_leds_status_from_api()
-                for key in ("state1", "state2", "state3", "state4"):
+                for key in ("1", "2", "3", "4"):
                     if key in leds_data:
                         last_state[key] = send_led_state_to_arduino(
                             arduino, key, leds_data[key], last_state[key]
                         )
 
-                # التحقق إن كان الأردوينو أرسل رسالة جديدة (مثل قراءة RFID)
                 if arduino.in_waiting > 0:
                     incoming = arduino.readline().decode("utf-8").strip()
                     if incoming:
                         print(f"Arduino Event <- {incoming}")
                         event = json.loads(incoming)
-                        if "isOpen" in event and "RFIDaccess" in event:
-                            update_door_in_api(bool(event["isOpen"]), str(event["RFIDaccess"]))
+                        door_data = event.get("door")
+                        if (
+                            isinstance(door_data, dict)
+                            and "isOpen" in door_data
+                            and "RFIDaccess" in door_data
+                        ):
+                            update_door_in_api(
+                                bool(door_data["isOpen"]), str(door_data["RFIDaccess"])
+                            )
 
             except (requests.RequestException, json.JSONDecodeError) as exc:
                 print(f"Error: {exc}")

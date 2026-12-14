@@ -1,20 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LED Control Mini Test</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <div class="card">
-    <h1>LED Controller</h1>
-    <p id="status-text">Status: OFF</p>
-    <div class="actions">
-      <button id="btn-on" type="button">Turn ON</button>
-      <button id="btn-off" type="button">Turn OFF</button>
-    </div>
-  </div>
-  <script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart House Control</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Smart House Panel</h1>
+
+      <section class="section">
+        <h2>Rooms LEDs</h2>
+        <div class="rooms-grid">
+          <button class="room-btn" data-room="1" type="button">
+            Room 1: OFF
+          </button>
+          <button class="room-btn" data-room="2" type="button">
+            Room 2: OFF
+          </button>
+          <button class="room-btn" data-room="3" type="button">
+            Room 3: OFF
+          </button>
+          <button class="room-btn" data-room="4" type="button">
+            Room 4: OFF
+          </button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Door & RFID Status</h2>
+        <div class="status-grid">
+          <div id="door-status" class="status-box closed">Door: Closed</div>
+          <div id="access-status" class="status-box denied">
+            Access: noAccess
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
 </html>
