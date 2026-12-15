@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Space_Mono, Ubuntu } from "next/font/google";
+import { AppShell } from "@/components/app-shell";
+import { HomeStateProvider } from "@/components/home-state";
 import "./globals.css";
 
 // Display, headline and title roles
@@ -23,7 +25,7 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AetherHome",
+  title: { default: "AetherHome", template: "%s · AetherHome" },
   description: "Smart home simulator dashboard for Arduino LEDs, door servo and RFID access.",
 };
 
@@ -38,7 +40,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`dark ${spaceGrotesk.variable} ${ubuntu.variable} ${spaceMono.variable} h-full`}
     >
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <HomeStateProvider>
+          <AppShell>{children}</AppShell>
+        </HomeStateProvider>
+      </body>
     </html>
   );
 }

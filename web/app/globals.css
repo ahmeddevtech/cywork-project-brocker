@@ -563,6 +563,11 @@
     font-size: 12px;
     line-height: 18px;
   }
+  /* Inline code inherits the alert's color so it stays readable on tinted backgrounds */
+  .alert code {
+    color: inherit;
+    font-weight: 700;
+  }
   .alert[data-tone="error"] {
     background: color-mix(in srgb, var(--color-error-container) 55%, transparent);
     border-color: color-mix(in srgb, var(--color-error) 40%, transparent);
