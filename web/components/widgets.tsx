@@ -1,13 +1,13 @@
 "use client";
 
 import { Fragment } from "react";
-import { useHomeState, type LedId, type RfidAccess } from "./home-state";
+import { API_URL, useHomeState, type LedId, type RfidAccess } from "./home-state";
 import { Icon } from "./icons";
 
 /* ---------- Status pills ---------- */
 export function AccessPill({ access }: { access: RfidAccess }) {
   return (
-    <span className="pill" data-mono data-tone={access === "granted" ? "success" : "error"}>
+    <span className="pill" data-mono data-tone={access === "haveAccess" ? "success" : "error"}>
       {access}
     </span>
   );
@@ -63,7 +63,7 @@ export function LedSwitch({ id }: { id: LedId }) {
 /* ---------- Door actuation buttons gated by RFID access ---------- */
 export function DoorButtons() {
   const { door, setDoorOpen } = useHomeState();
-  const locked = door.RFIDaccess !== "granted";
+  const locked = door.RFIDaccess !== "haveAccess";
   return (
     <div className="grid grid-cols-2 gap-gutter-sm">
       <button
@@ -92,7 +92,7 @@ export function DoorButtons() {
 
 export function AccessRestriction({ message }: { message: React.ReactNode }) {
   const { door } = useHomeState();
-  if (door.RFIDaccess === "granted") {
+  if (door.RFIDaccess === "haveAccess") {
     return (
       <div className="alert border-success/30 bg-success-container/40 text-on-success-container" role="status">
         <Icon name="check" className="size-4 flex-none" />
@@ -109,8 +109,10 @@ export function AccessRestriction({ message }: { message: React.ReactNode }) {
 }
 
 /* ---------- Preview controls for RFID authorization ---------- */
+// Granting access is preview-only: live access must come from a real card scan.
+// Revoking it works in both modes (it also closes the door).
 export function AuthPreviewButtons({ grantLabel, resetLabel }: { grantLabel: string; resetLabel: string }) {
-  const { door, setAccess } = useHomeState();
+  const { door, setAccess, preview } = useHomeState();
   return (
     <div className="cluster">
       <button
@@ -118,8 +120,10 @@ export function AuthPreviewButtons({ grantLabel, resetLabel }: { grantLabel: str
         className="btn"
         data-variant="success"
         data-size="sm"
-        aria-pressed={door.RFIDaccess === "granted"}
-        onClick={() => setAccess("granted")}
+        aria-pressed={door.RFIDaccess === "haveAccess"}
+        disabled={!preview}
+        title={preview ? undefined : "Live mode: scan an authorized card on the RFID reader"}
+        onClick={() => setAccess("haveAccess")}
       >
         <Icon name="scan" />
         {grantLabel}
@@ -130,11 +134,39 @@ export function AuthPreviewButtons({ grantLabel, resetLabel }: { grantLabel: str
         data-variant="danger"
         data-size="sm"
         aria-pressed={door.RFIDaccess === "noAccess"}
+        disabled={!preview && door.RFIDaccess === "noAccess"}
         onClick={() => setAccess("noAccess")}
       >
         <Icon name="reset" />
-        {resetLabel}
+        {preview ? resetLabel : "Revoke Access"}
       </button>
     </div>
+  );
+}
+
+/* ---------- JSON Server connection status ---------- */
+export function ConnectionPill() {
+  const { connection } = useHomeState();
+  if (connection === "live") {
+    return (
+      <span className="pill" data-tone="success">
+        <span className="status-dot" data-live="true" />
+        JSON Server: Live
+      </span>
+    );
+  }
+  if (connection === "connecting") {
+    return (
+      <span className="pill">
+        <span className="status-dot" />
+        Connecting…
+      </span>
+    );
+  }
+  return (
+    <span className="pill" data-tone="warning" title={`Can't reach ${API_URL}. Showing a local preview.`}>
+      <Icon name="plug" className="size-3" />
+      JSON Server offline (Preview)
+    </span>
   );
 }

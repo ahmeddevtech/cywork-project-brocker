@@ -64,10 +64,10 @@ Every page shares a persistent layout:
 ### 1. Overview Dashboard
 **Purpose:** Gives an at-a-glance summary of the entire smart home and provides quick interactive controls.
 
-- **Smart Home Visualization:** An architectural schematic displaying `LED 1`–`LED 4` (illuminated cyan when ON, dimmed when OFF), the entry door (visually swinging open or closed), and the RFID reader indicator (red for `noAccess`, green for `granted`).
+- **Smart Home Visualization:** An architectural schematic displaying `LED 1`–`LED 4` (illuminated cyan when ON, dimmed when OFF), the entry door (visually swinging open or closed), and the RFID reader indicator (red for `noAccess`, green for `haveAccess`).
 - **Interactive Preview Bar:** Lets presenters simulate an authorized RFID scan or reset to `noAccess` directly in the browser.
 - **Quick LED Controls:** Four independent toggle switches for `LED 1` through `LED 4` with immediate visual feedback.
-- **Door Control Card:** `Open Door` and `Close Door` buttons that stay locked behind a restriction banner until `RFIDaccess` is `"granted"`.
+- **Door Control Card:** `Open Door` and `Close Door` buttons that stay locked behind a restriction banner until `RFIDaccess` is `"haveAccess"`.
 - **Current System State:** Displays a 3-tile summary (`LEDs 1–4`, `RFID Access`, `Door State`) alongside the live JSON Server payload.
 
 ---
@@ -88,11 +88,11 @@ Every page shares a persistent layout:
 **Purpose:** Dedicated interface for monitoring and actuating the entry door servo.
 
 - **Door Actuator Visualization:** A prominent animated SVG door frame that smoothly opens or closes in response to `door.isOpen`, paired with a `Door Open` / `Door Closed` status badge.
-- **Preview Authorization Bar:** Allows switching `RFIDaccess` between `granted` and `noAccess` to demonstrate how authorization unlocks or restricts the UI.
+- **Preview Authorization Bar:** Allows switching `RFIDaccess` between `haveAccess` and `noAccess` to demonstrate how authorization unlocks or restricts the UI.
 - **RFID & Door Controls:**
-  - Displays the current `RFIDaccess` status pill (`noAccess` in red, `granted` in green).
+  - Displays the current `RFIDaccess` status pill (`noAccess` in red, `haveAccess` in green).
   - Shows a clear restriction alert when `RFIDaccess` is `"noAccess"` and disables both **Open Door** and **Close Door** buttons.
-  - Enables manual door actuation as soon as `RFIDaccess` becomes `"granted"`.
+  - Enables manual door actuation as soon as `RFIDaccess` becomes `"haveAccess"`.
 - **JSON Server Door Schema:** Displays the live `{ "door": { "RFIDaccess": ..., "isOpen": ... } }` object.
 
 ---
