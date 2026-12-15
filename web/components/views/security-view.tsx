@@ -20,14 +20,23 @@ const DENIED_STEPS: Step[] = [
 ];
 
 export function SecurityView() {
-  const { scenario, runScenario, setAccess } = useHomeState();
+  const { scenario, runScenario, setAccess, preview, door } = useHomeState();
   const running = scenario.kind !== "idle" && scenario.phase === "running";
 
   const authRemaining = scenario.kind === "authorized" ? scenario.remaining : AUTO_CLOSE_SECONDS;
   const deniedRemaining = scenario.kind === "denied" ? scenario.remaining : BUZZER_SECONDS;
 
   let status = { tone: undefined as string | undefined, label: "Idle", message: "Select a scenario above to preview the timed RFID behavior." };
-  if (scenario.kind === "authorized") {
+  if (!preview) {
+    const ok = door.RFIDaccess === "haveAccess";
+    status = {
+      tone: ok ? "success" : "error",
+      label: "Live",
+      message: ok
+        ? `Authorized card scanned. Door is ${door.isOpen ? "open" : "closed"}.`
+        : "Waiting for an authorized card on the RFID reader. Demos are available in preview mode.",
+    };
+  } else if (scenario.kind === "authorized") {
     status =
       scenario.phase === "running"
         ? { tone: "success", label: "Running", message: `Access granted. Door open — auto-close in ${scenario.remaining}s.` }
@@ -52,7 +61,7 @@ export function SecurityView() {
           meter={`Auto-close: ${authRemaining}s`}
           action="Demonstrate Authorized"
           active={scenario.kind === "authorized" && scenario.phase === "running"}
-          disabled={running}
+          disabled={running || !preview}
           onRun={() => runScenario("authorized")}
         />
         <ScenarioCard
@@ -65,7 +74,7 @@ export function SecurityView() {
           meter={`Buzzer: ${deniedRemaining}s`}
           action="Demonstrate Denied"
           active={scenario.kind === "denied" && scenario.phase === "running"}
-          disabled={running}
+          disabled={running || !preview}
           onRun={() => runScenario("denied")}
         />
       </div>
@@ -79,10 +88,10 @@ export function SecurityView() {
         </div>
         <div className="cluster">
           <span className="pill" data-mono data-tone={status.tone}>
-            {running && <span className="status-dot" data-live="true" />}
+            {(running || !preview) && <span className="status-dot" data-live="true" />}
             {status.label}
           </span>
-          {scenario.kind !== "idle" && (
+          {preview && scenario.kind !== "idle" && (
             <button type="button" className="btn" data-variant="ghost" data-size="sm" onClick={() => setAccess("noAccess")}>
               <Icon name="reset" />
               Reset

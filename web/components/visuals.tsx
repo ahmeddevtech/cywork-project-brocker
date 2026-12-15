@@ -12,7 +12,7 @@ const LED_POS: Record<LedId, { x: number; y: number }> = {
 
 export function HouseSchematic() {
   const { leds, door, toggleLed } = useHomeState();
-  const granted = door.RFIDaccess === "granted";
+  const granted = door.RFIDaccess === "haveAccess";
 
   return (
     <svg viewBox="0 0 480 268" className="h-auto w-full" role="img" aria-label="Smart home schematic">

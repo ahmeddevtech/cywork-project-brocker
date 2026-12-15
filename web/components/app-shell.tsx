@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "./icons";
+import { ConnectionPill } from "./widgets";
 
 type Route = { href: string; label: string; icon: IconName; title: string; description: string };
 
@@ -110,14 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="cluster">
-            <span className="pill" data-tone="primary">
-              <span className="status-dot" data-live="true" />
-              Live Dashboard Mode
-            </span>
-            <span className="pill" data-tone="warning">
-              <Icon name="plug" className="size-3" />
-              Arduino: Disconnected (Preview)
-            </span>
+            <ConnectionPill />
           </div>
         </header>
 

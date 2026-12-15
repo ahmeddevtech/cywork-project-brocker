@@ -6,9 +6,9 @@ import { HouseSchematic } from "../visuals";
 import { AccessPill, AccessRestriction, AuthPreviewButtons, DoorButtons, JsonBlock, LedSwitch } from "../widgets";
 
 export function OverviewView() {
-  const { leds, door } = useHomeState();
+  const { leds, door, preview } = useHomeState();
   const onCount = LED_IDS.filter((id) => leds[id]).length;
-  const granted = door.RFIDaccess === "granted";
+  const granted = door.RFIDaccess === "haveAccess";
 
   return (
     <div className="split [--aside-width:22rem]">
@@ -38,7 +38,9 @@ export function OverviewView() {
               <AuthPreviewButtons grantLabel="Simulate Authorized RFID" resetLabel="Reset to No Access" />
             </div>
             <p className="text-body-sm w-full text-on-surface-variant">
-              Click any LED or door control to preview state changes.
+              {preview
+                ? "JSON Server is offline: controls change a local preview only."
+                : "Live: every control writes to JSON Server and the bridge forwards it to the Arduino."}
             </p>
           </div>
         </section>
