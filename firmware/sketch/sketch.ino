@@ -17,12 +17,13 @@ int redPin = 7;
 int buzPin = 6;
 int rooms[4] = {2, 3, 4, 5};
 
-void readLEDval(int room[])
+void handleSerialCommands(int room[])
 {
   if (Serial.available() > 0)
   {
     String jsonLine = Serial.readStringUntil('\n');
     jsonLine.trim();
+
     for (int i = 1; i <= 4; i++)
     {
       String index = String(i);
@@ -38,6 +39,26 @@ void readLEDval(int room[])
           digitalWrite(room[i - 1], LOW);
           Serial.println("{\"" + index + "\":false}");
         }
+      }
+    }
+
+    if (jsonLine.indexOf("\"door\"") != -1)
+    {
+      if (jsonLine.indexOf("\"isOpen\": true") != -1 || jsonLine.indexOf("\"isOpen\":true") != -1)
+      {
+        myServo.write(90);
+        digitalWrite(greenPin, HIGH);
+        lcd.clear();
+        lcd.print("Door Open");
+        Serial.println("{\"door\":{\"isOpen\":true}}");
+      }
+      else if (jsonLine.indexOf("\"isOpen\": false") != -1 || jsonLine.indexOf("\"isOpen\":false") != -1)
+      {
+        myServo.write(0);
+        digitalWrite(greenPin, LOW);
+        lcd.clear();
+        lcd.print("Scan your card");
+        Serial.println("{\"door\":{\"isOpen\":false}}");
       }
     }
   }
@@ -57,7 +78,8 @@ void setup()
   pinMode(greenPin, OUTPUT);
   pinMode(redPin, OUTPUT);
   pinMode(buzPin, OUTPUT);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; i++)
+  {
     pinMode(rooms[i], OUTPUT);
     digitalWrite(rooms[i], LOW);
   }
@@ -65,7 +87,7 @@ void setup()
 
 void loop()
 {
-  readLEDval(rooms);
+  handleSerialCommands(rooms);
 
   // Wait for RFID cards to be scanned
   if (!myRFID.PICC_IsNewCardPresent())
@@ -89,24 +111,20 @@ void loop()
   {
     lcd.clear();
     lcd.print("You have access");
-    Serial.println("{\"door\":{\"RFIDaccess\":\"haveAccess\",\"isOpen\":true}}");
+    Serial.println("{\"door\":{\"RFIDaccess\":\"haveAccess\",\"isOpen\":false}}");
     digitalWrite(greenPin, HIGH);
     delay(1000);
     digitalWrite(buzPin, HIGH);
-    myServo.write(90);
     delay(100);
     digitalWrite(buzPin, LOW);
     delay(50);
     digitalWrite(buzPin, HIGH);
     delay(100);
     digitalWrite(buzPin, LOW);
-    Serial.println();
-    delay(5000);
+    delay(1000);
     digitalWrite(greenPin, LOW);
-    myServo.write(0);
     lcd.clear();
     lcd.print("Scan your card");
-    Serial.println("{\"door\":{\"RFIDaccess\":\"noAccess\",\"isOpen\":false}}");
   }
 
   else
