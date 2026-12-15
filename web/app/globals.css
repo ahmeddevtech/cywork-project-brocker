@@ -1,0 +1,741 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   AetherHome — Smart Home Simulator Design System (Tailwind CSS v4)
+
+   1. Tokens        @theme → CSS variables + utilities (bg-primary, p-gutter-md …)
+   2. Color themes  light defaults in @theme, .dark overrides (dark is primary)
+   3. Base          element defaults, focus ring, selection, reduced motion
+   4. Typography    variant-aware type roles (md:text-headline-lg …)
+   5. Components    card, well, code-block, button, link, nav-link, pill, alert, switch
+   6. Layout        app shell, sidebar → drawer, sticky header, page container
+   7. Responsive    stack, cluster, auto-grid, split
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. TOKENS
+   -------------------------------------------------------------------------- */
+
+/* Font families: next/font variables (set on <html> in layout.tsx),
+   with the family names kept as fallbacks. */
+@theme inline {
+  --font-display: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --font-headline: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --font-title: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --font-body: var(--font-ubuntu), "Ubuntu", sans-serif;
+  --font-label: var(--font-ubuntu), "Ubuntu", sans-serif;
+  --font-sans: var(--font-ubuntu), "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), "Space Mono", ui-monospace, monospace;
+}
+
+@theme static {
+  /* Spacing scale (4px base kept from Tailwind; named steps on top) */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  /* Layout measures */
+  --spacing-card: 20px;          /* inner padding of a card */
+  --spacing-card-gap: 20px;      /* gap between cards */
+  --spacing-sidebar: 240px;
+  --spacing-header: 68px;
+  --spacing-control: 36px;       /* default control height */
+  --spacing-control-sm: 30px;
+
+  /* Containers */
+  --container-page: 1280px;
+  --container-prose: 640px;
+
+  /* Border radius: nested shapes step down (shell 16 → card 12 → control 8) */
+  --radius-sm: 4px;
+  --radius-DEFAULT: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Motion & timing */
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+  --duration-state-change: 120ms;
+  --duration-surface-enter: 250ms;
+  --duration-surface-exit: 150ms;
+
+  /* Semantic status colors (mode-agnostic) */
+  --color-success: #34D399;
+  --color-on-success: #003824;
+  --color-success-container: #064E3B;
+  --color-on-success-container: #A7F3D0;
+
+  --color-warning: #FBBF24;
+  --color-on-warning: #451A03;
+  --color-warning-container: #78350F;
+  --color-on-warning-container: #FDE68A;
+
+  /* ------------------------------------------------------------------
+     2. COLOR THEMES: light values live here (they become :root vars and
+     register the utilities); .dark below overrides the same variables.
+     ------------------------------------------------------------------ */
+  --color-primary: #00687A;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #06B6D4;
+  --color-on-primary-container: #00424F;
+
+  --color-secondary: #4648D4;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #6063EE;
+  --color-on-secondary-container: #FFFBFF;
+
+  --color-tertiary: #005AC2;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #78A5FF;
+  --color-on-tertiary-container: #00397F;
+
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #93000A;
+
+  --color-background: #FAF8FF;
+  --color-on-background: #131B2E;
+  --color-surface: #FAF8FF;
+  --color-surface-dim: #D2D9F4;
+  --color-surface-bright: #FAF8FF;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F2F3FF;
+  --color-surface-container: #EAEDFF;
+  --color-surface-container-high: #E2E7FF;
+  --color-surface-container-highest: #DAE2FD;
+  --color-on-surface: #131B2E;
+  --color-surface-variant: #D8E5E9;
+  --color-on-surface-variant: #3D494C;
+
+  --color-outline: #6D797D;
+  --color-outline-variant: #BCC9CD;
+  --color-inverse-surface: #283044;
+  --color-inverse-on-surface: #EEF0FF;
+  --color-inverse-primary: #4CD7F6;
+  --color-shadow: #000000;
+  --color-scrim: #000000;
+}
+
+/* Dark theme: the primary theme (layout.tsx puts .dark on <html>) */
+.dark {
+  color-scheme: dark;
+
+  --color-primary: #4CD7F6;
+  --color-on-primary: #003640;
+  --color-primary-container: #06B6D4;
+  --color-on-primary-container: #00424F;
+
+  --color-secondary: #C0C1FF;
+  --color-on-secondary: #1000A9;
+  --color-secondary-container: #3131C0;
+  --color-on-secondary-container: #B0B2FF;
+
+  --color-tertiary: #ADC6FF;
+  --color-on-tertiary: #002E6A;
+  --color-tertiary-container: #78A5FF;
+  --color-on-tertiary-container: #00397F;
+
+  --color-error: #FFB4AB;
+  --color-on-error: #690005;
+  --color-error-container: #93000A;
+  --color-on-error-container: #FFDAD6;
+
+  --color-background: #0B1326;
+  --color-on-background: #DAE2FD;
+  --color-surface: #0B1326;
+  --color-surface-dim: #0B1326;
+  --color-surface-bright: #31394D;
+  --color-surface-container-lowest: #060E20;
+  --color-surface-container-low: #131B2E;
+  --color-surface-container: #171F33;
+  --color-surface-container-high: #222A3D;
+  --color-surface-container-highest: #2D3449;
+  --color-on-surface: #DAE2FD;
+  --color-surface-variant: #3D494C;
+  --color-on-surface-variant: #BCC9CD;
+
+  --color-outline: #869397;
+  --color-outline-variant: #3D494C;
+  --color-inverse-surface: #DAE2FD;
+  --color-inverse-on-surface: #283044;
+  --color-inverse-primary: #00687A;
+  --color-shadow: #000000;
+  --color-scrim: #000000;
+}
+
+/* Variant for the class-based theme: dark:bg-… follows .dark, not the OS */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* --------------------------------------------------------------------------
+   3. BASE
+   -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 21px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-headline);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  code, kbd, samp, pre {
+    font-family: var(--font-mono);
+  }
+
+  /* Inline code = a JSON key or value from the API: mono, primary-tinted */
+  :not(pre) > code {
+    color: var(--color-primary);
+    font-size: 0.92em;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--color-outline-variant);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. TYPOGRAPHY ROLES
+   Declared with @utility so they work with variants: text-title-md md:text-headline-md
+   -------------------------------------------------------------------------- */
+@utility text-display-lg {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 52px;
+  letter-spacing: -0.5px;
+}
+@utility text-display-lg-mobile {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 38px;
+  letter-spacing: -0.25px;
+}
+@utility text-headline-lg {
+  font-family: var(--font-headline);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  letter-spacing: -0.25px;
+}
+@utility text-headline-md {
+  font-family: var(--font-headline);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.15px;
+}
+@utility text-title-lg {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+@utility text-title-md {
+  font-family: var(--font-title);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+@utility text-body-lg {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+@utility text-body-md {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+}
+@utility text-body-sm {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 19px;
+}
+@utility text-label-lg {
+  font-family: var(--font-label);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+}
+@utility text-label-sm {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+}
+@utility text-mono-md {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+@utility text-mono-sm {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   5. COMPONENTS
+   Variants/tones are set with data attributes, state with ARIA attributes,
+   so markup stays semantic: <span class="pill" data-tone="success">.
+   -------------------------------------------------------------------------- */
+@layer components {
+  /* ---- Card: the container for every section ---- */
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-gutter-md);
+    min-width: 0;
+    padding: var(--spacing-card);
+    background: var(--color-surface-container-low);
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-md);
+  }
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-gutter-sm) var(--spacing-gutter-md);
+  }
+  .card-title {
+    font-family: var(--font-title);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22px;
+  }
+  .card-description {
+    font-size: 12px;
+    line-height: 17px;
+    color: var(--color-on-surface-variant);
+  }
+  .card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-gutter-sm);
+    padding-top: 14px;
+    border-top: 1px solid var(--color-outline-variant);
+  }
+  /* Card representing a powered-on / selected thing */
+  .card[data-active="true"] {
+    border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  }
+
+  /* ---- Well: recessed area for visuals and payloads ---- */
+  .well {
+    padding: var(--spacing-gutter-md);
+    background: var(--color-surface-container-lowest);
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-DEFAULT);
+  }
+  .code-block {
+    padding: 14px 18px;
+    background: var(--color-surface-container-lowest);
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-DEFAULT);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 18px;
+    color: var(--color-on-surface-variant);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* ---- Icon tile: square tinted badge next to section titles ---- */
+  .icon-tile {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-DEFAULT);
+    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
+    color: var(--color-primary);
+  }
+  .icon-tile > svg { width: 16px; height: 16px; }
+  .icon-tile[data-tone="success"] { background: var(--color-success-container); border-color: transparent; color: var(--color-on-success-container); }
+  .icon-tile[data-tone="error"]   { background: var(--color-error-container);   border-color: transparent; color: var(--color-on-error-container); }
+
+  /* ---- Buttons: .btn + data-variant (+ data-size) ----
+     primary   = main action (solid cyan)
+     secondary = neutral action (outlined surface)
+     success / danger = scenario & safety actions
+     ghost     = low-emphasis
+     Disabled stays visible but muted, so locked controls still explain themselves. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: var(--spacing-control);
+    padding-inline: 14px;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-DEFAULT);
+    background: var(--color-surface-container-high);
+    color: var(--color-on-surface);
+    font-family: var(--font-label);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition-property: background-color, border-color, color, opacity;
+    transition-duration: var(--duration-state-change);
+    transition-timing-function: var(--ease-state-change);
+  }
+  .btn > svg { width: 15px; height: 15px; flex: none; }
+  .btn:not(:disabled):hover { border-color: var(--color-outline); }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn[data-variant="primary"] {
+    background: var(--color-primary);
+    border-color: transparent;
+    color: var(--color-on-primary);
+  }
+  .btn[data-variant="primary"]:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-primary) 85%, white);
+  }
+  .btn[data-variant="success"] {
+    background: var(--color-success-container);
+    border-color: color-mix(in srgb, var(--color-success) 40%, transparent);
+    color: var(--color-on-success-container);
+  }
+  .btn[data-variant="success"]:not(:disabled):hover { border-color: var(--color-success); }
+  .btn[data-variant="danger"] {
+    background: var(--color-error-container);
+    border-color: color-mix(in srgb, var(--color-error) 40%, transparent);
+    color: var(--color-on-error-container);
+  }
+  .btn[data-variant="danger"]:not(:disabled):hover { border-color: var(--color-error); }
+  .btn[data-variant="ghost"] {
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-on-surface-variant);
+  }
+  .btn[data-variant="ghost"]:not(:disabled):hover {
+    background: var(--color-surface-container-high);
+    color: var(--color-on-surface);
+  }
+
+  .btn[data-size="sm"] { height: var(--spacing-control-sm); padding-inline: 10px; font-size: 12px; }
+  .btn[data-size="icon"] { width: var(--spacing-control); padding: 0; }
+
+  /* ---- Links ---- */
+  .link {
+    color: var(--color-primary);
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--duration-state-change) var(--ease-state-change);
+  }
+  .link:hover { text-decoration-color: currentColor; }
+
+  /* Sidebar item: mark the current route with aria-current="page" */
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding-inline: 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-DEFAULT);
+    font-family: var(--font-label);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-on-surface-variant);
+    transition-property: background-color, color, border-color;
+    transition-duration: var(--duration-state-change);
+  }
+  .nav-link > svg { width: 16px; height: 16px; flex: none; }
+  .nav-link:hover {
+    background: var(--color-surface-container);
+    color: var(--color-on-surface);
+  }
+  .nav-link[aria-current="page"] {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    color: var(--color-primary);
+  }
+
+  /* ---- Pill: compact status label; tone via data-tone ---- */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding-inline: 9px;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-full);
+    background: var(--color-surface-container);
+    color: var(--color-on-surface-variant);
+    font-family: var(--font-label);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .pill[data-tone="primary"] {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    color: var(--color-primary);
+  }
+  .pill[data-tone="success"] { background: var(--color-success-container); border-color: transparent; color: var(--color-on-success-container); }
+  .pill[data-tone="error"]   { background: var(--color-error-container);   border-color: transparent; color: var(--color-on-error-container); }
+  .pill[data-tone="warning"] { background: var(--color-warning-container); border-color: transparent; color: var(--color-on-warning-container); }
+  .pill[data-mono] { font-family: var(--font-mono); font-weight: 400; }
+
+  /* Status light, inherits its color from the parent (pill, nav, indicator) */
+  .status-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-full);
+    background: currentColor;
+  }
+  .status-dot[data-live="true"] {
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 25%, transparent);
+  }
+
+  /* ---- Alert banner ---- */
+  .alert {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-DEFAULT);
+    background: var(--color-surface-container-high);
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .alert[data-tone="error"] {
+    background: color-mix(in srgb, var(--color-error-container) 55%, transparent);
+    border-color: color-mix(in srgb, var(--color-error) 40%, transparent);
+    color: var(--color-on-error-container);
+  }
+
+  /* ---- Switch: <button role="switch" aria-checked="true|false" class="switch"> ---- */
+  .switch {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 22px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-container-highest);
+    cursor: pointer;
+    transition: background-color var(--duration-state-change) var(--ease-state-change);
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-full);
+    background: var(--color-on-surface-variant);
+    transition: transform var(--duration-surface-enter) var(--ease-surface-enter),
+      background-color var(--duration-state-change) var(--ease-state-change);
+  }
+  .switch[aria-checked="true"] { background: var(--color-primary); }
+  .switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--color-on-primary); }
+  .switch:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Glow for anything that represents a powered-on element (LEDs) */
+  .glow-on {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 50%, transparent),
+      0 0 18px -2px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. LAYOUT
+   Shell = sidebar + main column from lg (1024px).
+   Below lg the sidebar is an off-canvas drawer: set data-open="true" on
+   .app-sidebar and .app-backdrop to show it.
+   -------------------------------------------------------------------------- */
+@layer components {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100dvh;
+    background: var(--color-surface);
+  }
+
+  .app-sidebar {
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-gutter-lg);
+    width: min(var(--spacing-sidebar), 85vw);
+    padding: var(--spacing-gutter-md) var(--spacing-gutter-sm);
+    background: var(--color-surface-container-lowest);
+    border-right: 1px solid var(--color-outline-variant);
+    transform: translateX(-100%);
+    transition: transform var(--duration-surface-exit) var(--ease-surface-exit);
+  }
+  .app-sidebar[data-open="true"] {
+    transform: none;
+    transition: transform var(--duration-surface-enter) var(--ease-surface-enter);
+  }
+
+  .app-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--color-scrim) 55%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-surface-exit) var(--ease-surface-exit);
+  }
+  .app-backdrop[data-open="true"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (width >= 64rem) {
+    .app-shell { grid-template-columns: var(--spacing-sidebar) minmax(0, 1fr); }
+    .app-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      width: auto;
+      transform: none;
+    }
+    .app-backdrop { display: none; }
+  }
+
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-gutter-sm) var(--spacing-gutter-md);
+    min-height: var(--spacing-header);
+    padding: 12px var(--page-gutter);
+    background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-outline-variant);
+  }
+
+  /* Centered, width-capped content column; gutter grows with the viewport */
+  .page-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-card-gap);
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding: var(--page-gutter);
+  }
+}
+
+/* Page gutter shared by .app-header and .page-container: 16px → 24px from md */
+:root { --page-gutter: var(--spacing-gutter-md); }
+@media (width >= 48rem) {
+  :root { --page-gutter: var(--spacing-page-margin); }
+}
+
+/* --------------------------------------------------------------------------
+   7. RESPONSIVE PRIMITIVES (variant-aware: md:cluster, lg:split …)
+   Override spacing with Tailwind gap-* utilities.
+   -------------------------------------------------------------------------- */
+
+/* Vertical rhythm */
+@utility stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-gutter-sm);
+}
+
+/* Horizontal group that wraps on narrow screens (buttons, pills) */
+@utility cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-gutter-sm);
+}
+
+/* Fluid card grid: as many columns as fit, each at least --grid-min wide.
+   e.g. auto-grid grid-min-56 → min 14rem columns (4-up LEDs on desktop, 1-up on phone) */
+@utility auto-grid {
+  display: grid;
+  gap: var(--spacing-card-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--grid-min, 15rem), 100%), 1fr));
+}
+@utility grid-min-* {
+  --grid-min: calc(var(--spacing) * --value(integer));
+  --grid-min: --value([length]);
+}
+
+/* Main column + aside: stacked below lg, side by side from lg.
+   Set aside width with [--aside-width:22rem] if needed. */
+@utility split {
+  display: grid;
+  gap: var(--spacing-card-gap);
+  grid-template-columns: minmax(0, 1fr);
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1fr) var(--aside-width, 20rem);
+  }
+}
