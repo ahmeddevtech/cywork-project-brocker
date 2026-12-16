@@ -3,7 +3,7 @@
 import { LED_IDS, useHomeState } from "../home-state";
 import { Icon } from "../icons";
 import { HouseSchematic } from "../visuals";
-import { AccessPill, AccessRestriction, AuthPreviewButtons, DoorButtons, JsonBlock, LedSwitch } from "../widgets";
+import { AccessPill, AccessRestriction, DoorButtons, JsonBlock, LedSwitch } from "../widgets";
 
 export function OverviewView() {
   const { leds, door, preview } = useHomeState();
@@ -12,8 +12,9 @@ export function OverviewView() {
 
   return (
     <div className="split [--aside-width:22rem]">
-      {/* main column */}
-      <div className="stack min-w-0 gap-card-gap">
+      {/* main column (below lg both columns dissolve into the split grid so
+          sections can be reordered: viz, quick LEDs, door, state) */}
+      <div className="stack min-w-0 gap-card-gap max-lg:contents">
         <section className="card" aria-labelledby="viz-title">
           <div className="card-header">
             <div className="stack gap-gutter-xs">
@@ -33,19 +34,15 @@ export function OverviewView() {
             <HouseSchematic />
           </div>
           <div className="card-footer">
-            <div className="cluster gap-gutter-md">
-              <span className="text-label-sm">Interactive Preview:</span>
-              <AuthPreviewButtons grantLabel="Simulate Authorized RFID" resetLabel="Reset to No Access" />
-            </div>
             <p className="text-body-sm w-full text-on-surface-variant">
               {preview
-                ? "JSON Server is offline: controls change a local preview only."
-                : "Live: every control writes to JSON Server and the bridge forwards it to the Arduino."}
+                ? "JSON Server is offline: LED controls change a local preview only. RFID access comes only from the Arduino card reader."
+                : "Live: every control writes to JSON Server and the bridge forwards it to the Arduino. RFID access comes only from the card reader."}
             </p>
           </div>
         </section>
 
-        <section className="card" aria-labelledby="state-title">
+        <section className="card max-lg:order-3" aria-labelledby="state-title">
           <div className="card-header">
             <div className="stack gap-gutter-xs">
               <h2 id="state-title" className="card-title">Current System State</h2>
@@ -76,8 +73,8 @@ export function OverviewView() {
       </div>
 
       {/* aside */}
-      <div className="stack min-w-0 gap-card-gap">
-        <section className="card" aria-labelledby="quick-leds-title">
+      <div className="stack min-w-0 gap-card-gap max-lg:contents">
+        <section className="card max-lg:order-1" aria-labelledby="quick-leds-title">
           <div className="card-header">
             <div className="stack gap-gutter-xs">
               <h2 id="quick-leds-title" className="card-title">Quick LED Controls</h2>
@@ -107,7 +104,7 @@ export function OverviewView() {
           </ul>
         </section>
 
-        <section className="card" aria-labelledby="door-ctl-title">
+        <section className="card max-lg:order-2" aria-labelledby="door-ctl-title">
           <div className="card-header">
             <div className="stack gap-gutter-xs">
               <h2 id="door-ctl-title" className="card-title">Door Control</h2>

@@ -108,42 +108,6 @@ export function AccessRestriction({ message }: { message: React.ReactNode }) {
   );
 }
 
-/* ---------- Preview controls for RFID authorization ---------- */
-// Granting access is preview-only: live access must come from a real card scan.
-// Revoking it works in both modes (it also closes the door).
-export function AuthPreviewButtons({ grantLabel, resetLabel }: { grantLabel: string; resetLabel: string }) {
-  const { door, setAccess, preview } = useHomeState();
-  return (
-    <div className="cluster">
-      <button
-        type="button"
-        className="btn"
-        data-variant="success"
-        data-size="sm"
-        aria-pressed={door.RFIDaccess === "haveAccess"}
-        disabled={!preview}
-        title={preview ? undefined : "Live mode: scan an authorized card on the RFID reader"}
-        onClick={() => setAccess("haveAccess")}
-      >
-        <Icon name="scan" />
-        {grantLabel}
-      </button>
-      <button
-        type="button"
-        className="btn"
-        data-variant="danger"
-        data-size="sm"
-        aria-pressed={door.RFIDaccess === "noAccess"}
-        disabled={!preview && door.RFIDaccess === "noAccess"}
-        onClick={() => setAccess("noAccess")}
-      >
-        <Icon name="reset" />
-        {preview ? resetLabel : "Revoke Access"}
-      </button>
-    </div>
-  );
-}
-
 /* ---------- JSON Server connection status ---------- */
 export function ConnectionPill() {
   const { connection } = useHomeState();

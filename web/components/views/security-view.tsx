@@ -20,7 +20,7 @@ const DENIED_STEPS: Step[] = [
 ];
 
 export function SecurityView() {
-  const { scenario, runScenario, setAccess, preview, door } = useHomeState();
+  const { scenario, runScenario, resetScenario, preview, door } = useHomeState();
   const running = scenario.kind !== "idle" && scenario.phase === "running";
 
   const authRemaining = scenario.kind === "authorized" ? scenario.remaining : AUTO_CLOSE_SECONDS;
@@ -39,8 +39,8 @@ export function SecurityView() {
   } else if (scenario.kind === "authorized") {
     status =
       scenario.phase === "running"
-        ? { tone: "success", label: "Running", message: `Access granted. Door open — auto-close in ${scenario.remaining}s.` }
-        : { tone: "primary", label: "Complete", message: "Door closed automatically. RFIDaccess returned to noAccess." }
+        ? { tone: "success", label: "Demo", message: `Simulated grant. Door would auto-close in ${scenario.remaining}s.` }
+        : { tone: "primary", label: "Complete", message: "Demo finished. Real access only comes from the Arduino card reader." }
   } else if (scenario.kind === "denied") {
     status =
       scenario.phase === "running"
@@ -92,7 +92,7 @@ export function SecurityView() {
             {status.label}
           </span>
           {preview && scenario.kind !== "idle" && (
-            <button type="button" className="btn" data-variant="ghost" data-size="sm" onClick={() => setAccess("noAccess")}>
+            <button type="button" className="btn" data-variant="ghost" data-size="sm" onClick={resetScenario}>
               <Icon name="reset" />
               Reset
             </button>

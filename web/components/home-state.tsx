@@ -38,9 +38,9 @@ type HomeState = {
   scenario: Scenario;
   toggleLed: (id: LedId) => void;
   setAllLeds: (on: boolean) => void;
-  setAccess: (access: RfidAccess) => void;
   setDoorOpen: (open: boolean) => void;
   runScenario: (kind: "authorized" | "denied") => void;
+  resetScenario: () => void;
 };
 
 const HomeStateContext = createContext<HomeState | null>(null);
@@ -144,18 +144,8 @@ export function HomeStateProvider({ children }: { children: React.ReactNode }) {
   );
 
   /* ---------- door & RFID ---------- */
-  // In live mode access only ever comes from a real card scan (Arduino → bridge).
-  // The website may revoke access but never grant it. Losing access always closes the door.
-  const setAccess = useCallback(
-    (access: RfidAccess) => {
-      if (live && access === "haveAccess") return;
-      setScenario({ kind: "idle" });
-      setDoor((prev) => ({ RFIDaccess: access, isOpen: access === "haveAccess" ? prev.isOpen : false }));
-      if (live) write(DOOR_URL, { RFIDaccess: access, isOpen: false }, (s) => setDoor(toDoor(s)));
-    },
-    [live, write],
-  );
-
+  // RFIDaccess is read-only here: it only ever comes from a real card scan
+  // (Arduino → bridge → JSON Server). The website never writes it.
   // Manual actuation is only honoured while access is granted (the bridge enforces this too).
   const setDoorOpen = useCallback(
     (open: boolean) => {
@@ -167,19 +157,17 @@ export function HomeStateProvider({ children }: { children: React.ReactNode }) {
   );
 
   /* ---------- preview-only timed scenarios ---------- */
+  // Demos only animate the Security page timers; they never touch the door state,
+  // so they can't unlock the door controls.
   const runScenario = useCallback(
     (kind: "authorized" | "denied") => {
       if (live) return;
-      if (kind === "authorized") {
-        setDoor({ RFIDaccess: "haveAccess", isOpen: true });
-        setScenario({ kind, phase: "running", remaining: AUTO_CLOSE_SECONDS });
-      } else {
-        setDoor({ RFIDaccess: "noAccess", isOpen: false });
-        setScenario({ kind, phase: "running", remaining: BUZZER_SECONDS });
-      }
+      setScenario({ kind, phase: "running", remaining: kind === "authorized" ? AUTO_CLOSE_SECONDS : BUZZER_SECONDS });
     },
     [live],
   );
+
+  const resetScenario = useCallback(() => setScenario({ kind: "idle" }), []);
 
   // One-second countdown for the running scenario. Going live cancels any local demo.
   useEffect(() => {
@@ -193,9 +181,6 @@ export function HomeStateProvider({ children }: { children: React.ReactNode }) {
       if (remaining > 0) {
         setScenario({ ...scenario, remaining });
         return;
-      }
-      if (scenario.kind === "authorized") {
-        setDoor({ RFIDaccess: "noAccess", isOpen: false });
       }
       setScenario({ ...scenario, phase: "complete", remaining: 0 });
     }, 1000);
@@ -211,11 +196,11 @@ export function HomeStateProvider({ children }: { children: React.ReactNode }) {
       scenario,
       toggleLed,
       setAllLeds,
-      setAccess,
       setDoorOpen,
       runScenario,
+      resetScenario,
     }),
-    [leds, door, connection, scenario, toggleLed, setAllLeds, setAccess, setDoorOpen, runScenario],
+    [leds, door, connection, scenario, toggleLed, setAllLeds, setDoorOpen, runScenario, resetScenario],
   );
 
   return <HomeStateContext.Provider value={value}>{children}</HomeStateContext.Provider>;
