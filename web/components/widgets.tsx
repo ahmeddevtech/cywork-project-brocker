@@ -60,6 +60,23 @@ export function LedSwitch({ id }: { id: LedId }) {
   );
 }
 
+/* ---------- Master switch: all LEDs at once ---------- */
+// On when every LED is on. Clicking turns all on, or all off if they're already all on.
+export function AllLedsSwitch() {
+  const { leds, setAllLeds } = useHomeState();
+  const allOn = Object.values(leds).every(Boolean);
+  return (
+    <button
+      type="button"
+      role="switch"
+      className="switch"
+      aria-checked={allOn}
+      aria-label="All LEDs"
+      onClick={() => setAllLeds(!allOn)}
+    />
+  );
+}
+
 /* ---------- Door actuation buttons gated by RFID access ---------- */
 export function DoorButtons() {
   const { door, setDoorOpen } = useHomeState();
@@ -105,6 +122,27 @@ export function AccessRestriction({ message }: { message: React.ReactNode }) {
       <Icon name="alert" className="size-4 flex-none" />
       <p>{message}</p>
     </div>
+  );
+}
+
+/* ---------- Reset RFID access ---------- */
+// Revoke-only: granting access must come from a real card scan on the reader.
+export function ResetAccessButton({ label = "Reset to No Access" }: { label?: string }) {
+  const { door, revokeAccess } = useHomeState();
+  const alreadyReset = door.RFIDaccess === "noAccess" && !door.isOpen;
+  return (
+    <button
+      type="button"
+      className="btn"
+      data-variant="danger"
+      data-size="sm"
+      disabled={alreadyReset}
+      title={alreadyReset ? "RFIDaccess is already noAccess" : undefined}
+      onClick={revokeAccess}
+    >
+      <Icon name="reset" />
+      {label}
+    </button>
   );
 }
 

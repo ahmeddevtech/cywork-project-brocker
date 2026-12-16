@@ -39,6 +39,8 @@ type HomeState = {
   toggleLed: (id: LedId) => void;
   setAllLeds: (on: boolean) => void;
   setDoorOpen: (open: boolean) => void;
+  /** Revoke RFID access (and close the door). The website can never grant access. */
+  revokeAccess: () => void;
   runScenario: (kind: "authorized" | "denied") => void;
   resetScenario: () => void;
 };
@@ -144,8 +146,14 @@ export function HomeStateProvider({ children }: { children: React.ReactNode }) {
   );
 
   /* ---------- door & RFID ---------- */
-  // RFIDaccess is read-only here: it only ever comes from a real card scan
-  // (Arduino → bridge → JSON Server). The website never writes it.
+  // RFIDaccess is only ever granted by a real card scan (Arduino → bridge → JSON Server).
+  // The website may revoke it (reset to noAccess), never grant it. Revoking also closes the door.
+  const revokeAccess = useCallback(() => {
+    const next: Door = { RFIDaccess: "noAccess", isOpen: false };
+    setDoor(next);
+    if (live) write(DOOR_URL, next, (s) => setDoor(toDoor(s)));
+  }, [live, write]);
+
   // Manual actuation is only honoured while access is granted (the bridge enforces this too).
   const setDoorOpen = useCallback(
     (open: boolean) => {
@@ -197,10 +205,11 @@ export function HomeStateProvider({ children }: { children: React.ReactNode }) {
       toggleLed,
       setAllLeds,
       setDoorOpen,
+      revokeAccess,
       runScenario,
       resetScenario,
     }),
-    [leds, door, connection, scenario, toggleLed, setAllLeds, setDoorOpen, runScenario, resetScenario],
+    [leds, door, connection, scenario, toggleLed, setAllLeds, setDoorOpen, revokeAccess, runScenario, resetScenario],
   );
 
   return <HomeStateContext.Provider value={value}>{children}</HomeStateContext.Provider>;

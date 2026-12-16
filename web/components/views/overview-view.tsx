@@ -3,7 +3,7 @@
 import { LED_IDS, useHomeState } from "../home-state";
 import { Icon } from "../icons";
 import { HouseSchematic } from "../visuals";
-import { AccessPill, AccessRestriction, DoorButtons, JsonBlock, LedSwitch } from "../widgets";
+import { AccessPill, AllLedsSwitch, AccessRestriction, DoorButtons, JsonBlock, LedSwitch, ResetAccessButton } from "../widgets";
 
 export function OverviewView() {
   const { leds, door, preview } = useHomeState();
@@ -34,6 +34,10 @@ export function OverviewView() {
             <HouseSchematic />
           </div>
           <div className="card-footer">
+            <div className="cluster gap-gutter-md">
+              <span className="text-label-sm">Interactive Preview:</span>
+              <ResetAccessButton />
+            </div>
             <p className="text-body-sm w-full text-on-surface-variant">
               {preview
                 ? "JSON Server is offline: LED controls change a local preview only. RFID access comes only from the Arduino card reader."
@@ -81,6 +85,20 @@ export function OverviewView() {
               <p className="card-description">Independent switches for LED 1 through LED 4.</p>
             </div>
             <Icon name="bulb" className="size-4 text-primary" />
+          </div>
+          <div
+            className={`flex items-center justify-between rounded-[var(--radius-DEFAULT)] border px-gutter-md py-2.5 transition-colors ${
+              onCount === 4 ? "border-primary/50 bg-primary/10" : "border-outline-variant bg-surface-container"
+            }`}
+          >
+            <span className="flex items-center gap-gutter-sm">
+              <Icon name="bulb" className={`size-4 ${onCount > 0 ? "text-primary" : "text-outline"}`} />
+              <span className="text-label-lg">All LEDs</span>
+              <span className={`text-mono-sm ${onCount > 0 ? "text-primary" : "text-on-surface-variant"}`}>
+                {onCount}/4 ON
+              </span>
+            </span>
+            <AllLedsSwitch />
           </div>
           <ul className="stack gap-gutter-sm">
             {LED_IDS.map((id) => (

@@ -5,7 +5,7 @@ import serial
 
 LEDS_URL = "http://localhost:3001/leds"
 DOOR_URL = "http://localhost:3001/door"
-PORT = "/dev/ttyUSB0"
+PORT = "COM6"
 BAUD_RATE = 9600
 
 
