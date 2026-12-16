@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "./icons";
-import { ConnectionPill } from "./widgets";
 
 type Route = { href: string; label: string; icon: IconName; title: string; description: string };
 
@@ -81,13 +80,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-
-        <div className="mt-auto rounded-md border border-outline-variant bg-surface-container-low p-gutter-md">
-          <p className="text-label-sm">Hardware Stack</p>
-          <p className="text-mono-sm mt-1 text-on-surface-variant">
-            Arduino · Python · <span className="text-primary">JSON Server</span>
-          </p>
-        </div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -109,9 +101,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <h1 className="text-headline-md md:text-headline-lg">{route.title}</h1>
               <p className="text-body-sm truncate text-on-surface-variant">{route.description}</p>
             </div>
-          </div>
-          <div className="cluster">
-            <ConnectionPill />
           </div>
         </header>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { API_URL, useHomeState, type LedId, type RfidAccess } from "./home-state";
+import { useHomeState, type LedId, type RfidAccess } from "./home-state";
 import { Icon } from "./icons";
 
 /* ---------- Status pills ---------- */
@@ -143,32 +143,5 @@ export function ResetAccessButton({ label = "Reset to No Access" }: { label?: st
       <Icon name="reset" />
       {label}
     </button>
-  );
-}
-
-/* ---------- JSON Server connection status ---------- */
-export function ConnectionPill() {
-  const { connection } = useHomeState();
-  if (connection === "live") {
-    return (
-      <span className="pill" data-tone="success">
-        <span className="status-dot" data-live="true" />
-        JSON Server: Live
-      </span>
-    );
-  }
-  if (connection === "connecting") {
-    return (
-      <span className="pill">
-        <span className="status-dot" />
-        Connecting…
-      </span>
-    );
-  }
-  return (
-    <span className="pill" data-tone="warning" title={`Can't reach ${API_URL}. Showing a local preview.`}>
-      <Icon name="plug" className="size-3" />
-      JSON Server offline (Preview)
-    </span>
   );
 }

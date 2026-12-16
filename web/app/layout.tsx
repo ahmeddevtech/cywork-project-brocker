@@ -25,7 +25,7 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "AetherHome", template: "%s · AetherHome" },
+  title: "AetherHome",
   description: "Smart home simulator dashboard for Arduino LEDs, door servo and RFID access.",
 };
 
