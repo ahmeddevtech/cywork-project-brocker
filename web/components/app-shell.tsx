@@ -15,13 +15,6 @@ export const ROUTES: Route[] = [
     title: "Overview",
     description: "Live smart home state, LED controls, and RFID door status at a glance.",
   },
-  {
-    href: "/security",
-    label: "Security & RFID",
-    icon: "shield",
-    title: "Security & RFID",
-    description: "RFID access control logic and hardware alarm scenarios.",
-  },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {

@@ -15,13 +15,7 @@ export type Door = { RFIDaccess: RfidAccess; isOpen: boolean };
 
 export type Connection = "connecting" | "live" | "offline";
 
-export type Scenario =
-  | { kind: "idle" }
-  | { kind: "authorized" | "denied"; phase: "running" | "complete"; remaining: number };
-
 export const LED_IDS: LedId[] = ["1", "2", "3", "4"];
-export const AUTO_CLOSE_SECONDS = 5;
-export const BUZZER_SECONDS = 15;
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/$/, "");
 const LEDS_URL = `${API_URL}/leds`;
@@ -35,14 +29,11 @@ type HomeState = {
   connection: Connection;
   /** True while JSON Server is unreachable and the page runs its local preview. */
   preview: boolean;
-  scenario: Scenario;
   toggleLed: (id: LedId) => void;
   setAllLeds: (on: boolean) => void;
   setDoorOpen: (open: boolean) => void;
   /** Revoke RFID access (and close the door). The website can never grant access. */
   revokeAccess: () => void;
-  runScenario: (kind: "authorized" | "denied") => void;
-  resetScenario: () => void;
 };
 
 const HomeStateContext = createContext<HomeState | null>(null);
@@ -80,7 +71,6 @@ export function HomeStateProvider({ children }: { children: React.ReactNode }) {
   const [leds, setLeds] = useState<Leds>({ "1": true, "2": true, "3": true, "4": true });
   const [door, setDoor] = useState<Door>({ RFIDaccess: "noAccess", isOpen: false });
   const [connection, setConnection] = useState<Connection>("connecting");
-  const [scenario, setScenario] = useState<Scenario>({ kind: "idle" });
 
   const live = connection === "live";
   // Bumped on every write so an in-flight poll can't overwrite a newer optimistic update.
@@ -164,52 +154,18 @@ export function HomeStateProvider({ children }: { children: React.ReactNode }) {
     [door.RFIDaccess, live, write],
   );
 
-  /* ---------- preview-only timed scenarios ---------- */
-  // Demos only animate the Security page timers; they never touch the door state,
-  // so they can't unlock the door controls.
-  const runScenario = useCallback(
-    (kind: "authorized" | "denied") => {
-      if (live) return;
-      setScenario({ kind, phase: "running", remaining: kind === "authorized" ? AUTO_CLOSE_SECONDS : BUZZER_SECONDS });
-    },
-    [live],
-  );
-
-  const resetScenario = useCallback(() => setScenario({ kind: "idle" }), []);
-
-  // One-second countdown for the running scenario. Going live cancels any local demo.
-  useEffect(() => {
-    if (scenario.kind === "idle" || scenario.phase !== "running") return;
-    const timer = setTimeout(() => {
-      if (live) {
-        setScenario({ kind: "idle" });
-        return;
-      }
-      const remaining = scenario.remaining - 1;
-      if (remaining > 0) {
-        setScenario({ ...scenario, remaining });
-        return;
-      }
-      setScenario({ ...scenario, phase: "complete", remaining: 0 });
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [scenario, live]);
-
   const value = useMemo(
     () => ({
       leds,
       door,
       connection,
       preview: connection === "offline",
-      scenario,
       toggleLed,
       setAllLeds,
       setDoorOpen,
       revokeAccess,
-      runScenario,
-      resetScenario,
     }),
-    [leds, door, connection, scenario, toggleLed, setAllLeds, setDoorOpen, revokeAccess, runScenario, resetScenario],
+    [leds, door, connection, toggleLed, setAllLeds, setDoorOpen, revokeAccess],
   );
 
   return <HomeStateContext.Provider value={value}>{children}</HomeStateContext.Provider>;
