@@ -60,6 +60,8 @@ The dashboard polls JSON Server. If the server can't be reached, it switches to 
 
 ## Hardware
 
+![The physical AetherHome model: a cardboard house with the Arduino, breadboard, LCD and wiring in one room and LEDs mounted on the walls](docs/hardware-model.jpg)
+
 | Component | Arduino pin |
 | --- | --- |
 | MFRC522 RFID reader (SPI) | SS `10`, RST `9` |
@@ -119,6 +121,7 @@ To point the dashboard at a different JSON Server, set `NEXT_PUBLIC_API_URL` (de
 ```text
 .
 ├── db.json                 # JSON Server database (shared state)
+├── docs/                   # Images used in this README
 ├── firmware/sketch/        # Arduino sketch
 ├── python/                 # Serial ↔ HTTP bridge
 └── web/                    # Next.js dashboard
